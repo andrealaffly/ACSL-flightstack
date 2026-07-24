@@ -159,6 +159,8 @@ public:
 
   void compute_U1_RollDes_PitchDes(ControlInternalMembers& cim);
 
+  void compute_U1_RollDes_PitchDes_SIL(ControlInternalMembers& cim, double yaw_user);
+
   void computeTranslationalPositionError(ControlInternalMembers& cim,
                                          const Eigen::Vector3d& position,
                                          const Eigen::Vector3d& desired_position);

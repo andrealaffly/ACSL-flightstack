@@ -40,21 +40,30 @@ MultiThreadedNode::MultiThreadedNode(rclcpp::NodeOptions options)
 : Node("MultiThreadedNode", options),
   config_(ConfigurationParameters::readConfigurationParametersFile("config.json")),
   vehicle_state_(std::make_shared<VehicleState>(*this)),
-  timestamp_initial_(this->get_clock()->now().nanoseconds() / 1000),
-  offboard_flag_(0),
   user_defined_trajectory_(std::make_shared<PiecewisePolynomialTrajectory>(*this)),
   control_(std::make_shared<ControlType>(*this)),
+  timestamp_initial_(this->get_clock()->now().nanoseconds() / 1000),
   global_params_(GlobalParameters(*this))
+  #ifndef SIL_MODE  // <-- FIX 1: offboard_flag_ does not exist in the .hpp in SIL mode
+    , offboard_flag_(0)
+  #endif
 {
   std::cout << "SELECTED CONTROLLER: " << ControlType::getControllerName() << std::endl;
   
   // std::cout << "timestamp_initial_: " << this->timestamp_initial_ << std::endl;
 
-  // Perform the setup of the Pixhawk vehicle odometry subscription callback/thread
-  setupPixhawkOdometrySubscriber();
+  // SIL Modifciations ----------------------------------------------------
+  #ifndef SIL_MODE
+    // Perform the setup of the Pixhawk vehicle odometry subscription callback/thread
+    setupPixhawkOdometrySubscriber();
 
-  // Perform the setup of the Pixhawk actuator motors publisher callback/thread
-  setupPixhawkActuatorMotorsPublisher();
+    // Perform the setup of the Pixhawk actuator motors publisher callback/thread
+    setupPixhawkActuatorMotorsPublisher();
+  #else
+    // Instantiate the simulation interface hook instead
+    sil_interface_ = std::make_shared<SilInterface>(*this);
+  #endif
+  // ----------------------------------------------------------------
 }
 
 /*
@@ -71,7 +80,12 @@ std::string string_thread_id()
 */
 void MultiThreadedNode::updateCurrentTimeInSeconds()
 {
+  // SIL Modifciations ----------------------------------------------------
+#ifndef SIL_MODE  
   time_current_ = ((this->get_clock()->now().nanoseconds() / 1000) - timestamp_initial_) / 1e6;
+#endif
+  // SIL_MODE leaves time_current_ untouched so your simulator can inject it deterministically
+  // ----------------------------------------------------------------
 }
 
 // Getter for timestamp_initial
@@ -109,6 +123,8 @@ GlobalParameters MultiThreadedNode::getGlobalParameters() const {
   return global_params_;
 }
 
+// Sil Modifciations ----------------------------------------------------
+#ifndef SIL_MODE 
 // Function that performs the setup of the Pixhawk vehicle odometry subscription callback/thread
 void MultiThreadedNode::setupPixhawkOdometrySubscriber()
 {
@@ -186,5 +202,5 @@ void MultiThreadedNode::controller_and_publisher_actuator_motors_callback()
   MultiThreadedNode::controller_callback();
   MultiThreadedNode::publisher_actuator_motors_callback();
 }
-
-
+#endif
+// ----------------------------------------------------------------

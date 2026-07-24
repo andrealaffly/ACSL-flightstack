@@ -55,8 +55,11 @@ class MultiThreadedNode;
 #define __FUNNEL_TWO_LAYER_MRAC__ 4
 #define __HYBRID_TWO_LAYER_MRAC__ 5
 
-// SELECT here the CONTROLLER you want to run -----------------------------------------------------------------------
-#define SELECTED_CONTROLLER __HYBRID_TWO_LAYER_MRAC__
+// SELECT here the CONTROLLER you want to run, or override at build time with
+// -DSELECTED_CONTROLLER=<value> (see CMakeLists.txt's SELECTED_CONTROLLER cache variable) -------------------------
+#ifndef SELECTED_CONTROLLER
+#define SELECTED_CONTROLLER __PID__
+#endif
 // ------------------------------------------------------------------------------------------------------------------
 
 // Define ControlType based on SELECTED_CONTROLLER using type aliasing

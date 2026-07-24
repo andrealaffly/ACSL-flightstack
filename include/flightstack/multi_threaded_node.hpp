@@ -49,11 +49,15 @@
 #include <typeinfo>
 
 #include <rclcpp/rclcpp.hpp>
+// SIL Modifciations ----------------------------------------------------
+#ifndef SIL_MODE
 #include <px4_msgs/msg/vehicle_odometry.hpp>
 #include <px4_msgs/msg/actuator_motors.hpp>
 #include <px4_msgs/msg/offboard_control_mode.hpp>
 #include <px4_msgs/msg/vehicle_command.hpp>
 #include <px4_msgs/msg/vehicle_control_mode.hpp>
+#endif
+// -----------------------------------------------------------------------
 
 #include "config.hpp"
 #include "json_parser.hpp"
@@ -61,7 +65,16 @@
 #include "user_defined_trajectory.hpp"
 #include "piecewise_polynomial_trajectory.hpp"
 #include "control.hpp"
+
+// SIL Modifciations ----------------------------------------------------
+#ifndef SIL_MODE
 #include "mocap.hpp"
+#endif
+
+#ifdef SIL_MODE
+#include "sil_interface.hpp"
+#endif
+// -----------------------------------------------------------------------
 #include "print_helpers.hpp"
 
 
@@ -71,9 +84,13 @@ class MultiThreadedNode : public rclcpp::Node
 {
 public:
   MultiThreadedNode(rclcpp::NodeOptions options);
-
+  
+  // SIL Modifciations ----------------------------------------------------
+  #ifndef SIL_MODE
   void arm();
 	void disarm();
+  #endif
+  // -----------------------------------------------------------------------
   void updateCurrentTimeInSeconds();
 
   const std::atomic<uint64_t>& getInitialTimestamp() const;
@@ -89,8 +106,25 @@ private:
   // Instance of the ConfigurationParameters struct that contains the configuration parameters coming from config.json
   ConfigurationParameters config_;
 
+  // SIL Modifciations ----------------------------------------------------
+  // Create a VehicleState instance
+  std::shared_ptr<VehicleState>  vehicle_state_;
+  // Create pointer to Piecewise Polynomial Trajectory instance
+  std::shared_ptr<PiecewisePolynomialTrajectory> user_defined_trajectory_;
+  // Create a pointer to the Control instance
+  std::shared_ptr<ControlType> control_;
+
+  std::atomic<uint64_t> timestamp_initial_;   // common synced initial timestamp
+  std::atomic<double> time_current_;          // current time
+
+  // Instance of the GlobalParameters struct that contains the global parameters of the flightstack
+  GlobalParameters global_params_;
+  // ----------------------------------------------------------------
+
+  // SIL Modifciations ----------------------------------------------------
+  #ifndef SIL_MODE
   /*********************************************************************************************************************
-    CALLBACK GROUP 1
+    CALLBACK GROUP 1 (Hardware Specific)
    *********************************************************************************************************************
   */
   // Pixhawk vehicle odometry subscription callback/thread
@@ -98,13 +132,15 @@ private:
   rclcpp::Subscription<px4_msgs::msg::VehicleOdometry>::SharedPtr subscription_pixhawk_odometry_;
   void subscriber_pixhawk_odometry_callback(const px4_msgs::msg::VehicleOdometry::UniquePtr msg);
 
+  // SIL Modifciations ----------------------------------------------------
   // Create a VehicleState instance
-  std::shared_ptr<VehicleState>  vehicle_state_;
+  // std::shared_ptr<VehicleState>  vehicle_state_;
+  // -----------------------------------------------------------------
 
   void setupPixhawkOdometrySubscriber();
 
   /*********************************************************************************************************************
-    CALLBACK GROUP 2
+    CALLBACK GROUP 2 (Hardware SPecific)
    *********************************************************************************************************************
   */
   // Pixhawk actuator motors publisher callback/thread
@@ -113,17 +149,19 @@ private:
   rclcpp::Publisher<px4_msgs::msg::VehicleCommand>::SharedPtr publisher_vehicle_command_;
   rclcpp::Publisher<px4_msgs::msg::OffboardControlMode>::SharedPtr publisher_offboard_control_mode_;
   rclcpp::TimerBase::SharedPtr timer_actuator_motors_;
-  void publisher_actuator_motors_callback();
 
+  void publisher_actuator_motors_callback();
   void publish_offboard_control_mode();
 	void publish_actuator_motors();
 	void publish_vehicle_command(uint16_t command, float param1 = 0.0, float param2 = 0.0);
 
   inline void goIntoOffboardMode();
 
-  std::atomic<uint64_t> timestamp_initial_;   //common synced initial timestamp
+  // SIL Modifciations ----------------------------------------------------
+  //std::atomic<uint64_t> timestamp_initial_;   //common synced initial timestamp
 
-	std::atomic<double> time_current_; // current time
+	//std::atomic<double> time_current_; // current time
+  // ------------------------------------------------------------------ 
 
   /*
     flag for the arm/disarm logic:
@@ -133,15 +171,17 @@ private:
   */
   int offboard_flag_; 
 
+  // SIL Modifciations ----------------------------------------------------
   // Create a pointer to the PiecewisePolynomialTrajectory instance
-  std::shared_ptr<PiecewisePolynomialTrajectory> user_defined_trajectory_;
+  //std::shared_ptr<PiecewisePolynomialTrajectory> user_defined_trajectory_;
+  // -----------------------------------------------------------------
 
   void setupPixhawkActuatorMotorsPublisher();
 
-  void controller_callback();
-
+  // SIL Modifciations ----------------------------------------------------
   // Create a pointer to the Control instance
-  std::shared_ptr<ControlType> control_;
+  //std::shared_ptr<ControlType> control_;
+  // -----------------------------------------------------------------
 
   void controller_and_publisher_actuator_motors_callback();
 
@@ -149,8 +189,24 @@ private:
   OTHER
   *********************************************************************************************************************
   */
+
+  // SIL Modifciations ----------------------------------------------------
   // Instance of the GlobalParameters struct that contains the global parameters of the flightstack
-  GlobalParameters global_params_;
+  //GlobalParameters global_params_;
+  // -----------------------------------------------------------------
+
+  // SIL modifications ----------------------------------------------------
+  #else
+  // SIL specific interface pointer
+  std::shared_ptr<SilInterface> sil_interface_;
+  #endif
+
+  void controller_callback();
+
+
+  #ifdef SIL_MODE
+  friend class SilInterface;
+  #endif
 
 };
 

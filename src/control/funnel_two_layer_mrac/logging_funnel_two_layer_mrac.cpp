@@ -588,21 +588,24 @@ void LogData_FunnelTwoLayerMRAC::copyParameterFiles()
 {
   const std::string gains_source_file = "./src/flightstack/params/control/funnel_two_layer_mrac/gains_funnel_two_layer_mrac.json";
   if (std::filesystem::exists(gains_source_file)) {
-    std::filesystem::copy(gains_source_file, logging_info_.gains_target_filename);
+    std::filesystem::copy(gains_source_file, logging_info_.gains_target_filename,
+                           std::filesystem::copy_options::overwrite_existing);
   } else {
     std::cout << "GAINS FILE NOT PRESENT" << std::endl;
   }
 
   const std::string safe_mech_source_file = "./src/flightstack/params/control/outer_loop_safety_mechanism.json";
   if (std::filesystem::exists(safe_mech_source_file)) {
-    std::filesystem::copy(safe_mech_source_file, logging_info_.safe_mech_target_filename);
+    std::filesystem::copy(safe_mech_source_file, logging_info_.safe_mech_target_filename,
+                           std::filesystem::copy_options::overwrite_existing);
   } else {
     std::cout << "SAFETY MECHANISM PARAMETERS FILE NOT PRESENT" << std::endl;
   }
 
   const std::string low_pass_filter_source_file = "./src/flightstack/params/control/low_pass_filter.json";
   if (std::filesystem::exists(low_pass_filter_source_file)) {
-    std::filesystem::copy(low_pass_filter_source_file, logging_info_.low_pass_filter_filename);
+    std::filesystem::copy(low_pass_filter_source_file, logging_info_.low_pass_filter_filename,
+                           std::filesystem::copy_options::overwrite_existing);
   } else {
     std::cout << "LOW PASS FILTER PARAMETERS FILE NOT PRESENT" << std::endl;
   }

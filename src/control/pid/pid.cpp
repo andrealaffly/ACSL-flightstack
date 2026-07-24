@@ -45,6 +45,7 @@ PID::PID(MultiThreadedNode& node) :
 {
   // Initialize controller gains
   this->readJSONfile("gains_pid.json");
+  this->readFilterJSONfile("low_pass_filter.json");
 
   log_data_ = std::make_shared<LogData_PID>(node, *this);
 
@@ -139,6 +140,27 @@ void PID::readJSONfile(const std::string& fileName)
 
 }
 
+void PID::readFilterJSONfile(const std::string& fileName)
+{
+  const std::string path = "./src/flightstack/params/control/";
+  std::string jsonFile = path + fileName;
+
+  std::ifstream file(jsonFile);
+  if (!file.is_open()) {
+    throw std::runtime_error("Could not open filter file: " + jsonFile);
+  }
+
+  nlohmann::json j;
+  file >> j;
+
+  auto j_filter = j["LOW_PASS_FILTER"]["outer_loop_D"];
+
+  auto configs_outer_loop_D_filter =
+    LowPassFilterJSON::extractFilterConfigFromJSON<decltype(outer_loop_D_filter_)::filter_type>(j_filter);
+
+  outer_loop_D_filter_.configure(configs_outer_loop_D_filter);
+}
+
 /*
   Assigning the right-hand side of the differential equations to the first time derivative of the full_state.
 */
@@ -210,10 +232,17 @@ void PID::computeOuterLoop(ControlInternalMembers& cim,
   csim_.outer_loop_D = - gains_.KD_translational * (cr.velocity - cr.user_defined_velocity);
   csim_.outer_loop_I = - gains_.KI_translational * state_.integral_translational_position_error;
 
+  csim_.outer_loop_D_filtered = outer_loop_D_filter_.process(csim_.outer_loop_D);
+  if (!std::isfinite(csim_.outer_loop_D_filtered[0]) ||
+      !std::isfinite(csim_.outer_loop_D_filtered[1]) ||
+      !std::isfinite(csim_.outer_loop_D_filtered[2])) {
+    csim_.outer_loop_D_filtered = csim_.outer_loop_D;
+  }
+
   cim.mu_translational_raw_global = csim_.outer_loop_dynamic_inversion + 
     vehicle_info.mass * (
       csim_.outer_loop_P
-    + csim_.outer_loop_D
+    + csim_.outer_loop_D_filtered
     + csim_.outer_loop_I
     + cr.user_defined_acceleration
   );
@@ -286,8 +315,10 @@ void PID::computeControlAlgorithm()
     the desired roll angle: cim.roll_desired,
     the desired pitch angle: cim.pitch_desired.
   */
-  this->compute_U1_RollDes_PitchDes(cim);
-
+  /* SIL Modifications */
+  //this->compute_U1_RollDes_PitchDes(cim);
+  this->compute_U1_RollDes_PitchDes_SIL(cim, cr.user_defined_yaw);
+  /* SIL Modifications */
   // Compute angular error
   this->computeAngularError(cim, cr.euler_angles_rpy, cim.angular_position_desired);
 
