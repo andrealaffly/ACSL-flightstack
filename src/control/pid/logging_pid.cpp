@@ -139,6 +139,9 @@ void LogData_PID::logInitializeHeaders()
       << "Outer loop Derivative term x [-], "
       << "Outer loop Derivative term y [-], "
       << "Outer loop Derivative term z [-], "
+      << "Outer loop Derivative term Filtered x [-], "
+      << "Outer loop Derivative term Filtered y [-], "
+      << "Outer loop Derivative term Filtered z [-], "
       << "Outer loop Dynamic Inversion term x [-], "
       << "Outer loop Dynamic Inversion term y [-], "
       << "Outer loop Dynamic Inversion term z [-], "
@@ -234,7 +237,7 @@ void LogData_PID::logInitializeLogging()
 
   if (std::filesystem::exists(source_file)) {
     std::cout << "GAINS FILE PRESENT" << std::endl;
-    std::filesystem::copy(source_file, target_file);
+    std::filesystem::copy(source_file, target_file, std::filesystem::copy_options::overwrite_existing);
   } else {
     std::cout << "GAINS FILE NOT PRESENT" << std::endl;
   }
@@ -334,6 +337,9 @@ void LogData_PID::logLogData()
       << controller_.getControllerSpecificInternalMembers().outer_loop_D(0) << ", "
       << controller_.getControllerSpecificInternalMembers().outer_loop_D(1) << ", "
       << controller_.getControllerSpecificInternalMembers().outer_loop_D(2) << ", "
+      << controller_.getControllerSpecificInternalMembers().outer_loop_D_filtered(0) << ", "
+      << controller_.getControllerSpecificInternalMembers().outer_loop_D_filtered(1) << ", "
+      << controller_.getControllerSpecificInternalMembers().outer_loop_D_filtered(2) << ", "
       << controller_.getControllerSpecificInternalMembers().outer_loop_dynamic_inversion(0) << ", "
       << controller_.getControllerSpecificInternalMembers().outer_loop_dynamic_inversion(1) << ", "
       << controller_.getControllerSpecificInternalMembers().outer_loop_dynamic_inversion(2) << ", "

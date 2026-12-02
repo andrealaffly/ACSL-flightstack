@@ -45,6 +45,7 @@
 
 #include "control.hpp"
 #include "pid_gains.hpp"
+#include "flightstack/utils/low_pass_filter.hpp"
 
 // Forward declaration of LogData_PID class
 class LogData_PID;
@@ -91,6 +92,7 @@ public:
     Eigen::Vector3d outer_loop_P; // Proportional part of the control input of the outer loop
     Eigen::Vector3d outer_loop_I; // Integral part of the control input of the outer loop
     Eigen::Vector3d outer_loop_D; // Derivative part of the control input of the outer loop
+    Eigen::Vector3d outer_loop_D_filtered; // Derivative part of the baseline control input of the outer loop, filtered
     Eigen::Vector3d outer_loop_dynamic_inversion; // Dynamic inversion term of the control input of the outer loop
 
     Eigen::Vector3d inner_loop_P; // Proportional part of the control input of the inner loop
@@ -112,6 +114,7 @@ public:
   static const std::string& getControllerName();
 
   void readJSONfile(const std::string& fileName);
+  void readFilterJSONfile(const std::string& fileName);
 
   void assignSystemToDxdt(const state_type /* &x */, state_type &dxdt, const double /* t */);
 
@@ -143,6 +146,10 @@ private:
   GainsPID gains_;
 
   ControllerSpecificInternalMembers csim_;
+
+  // LowPassFilter::FilterVector3d<LowPassFilter::FirstOrder> outer_loop_D_filter_;
+  LowPassFilter::FilterVector3d<LowPassFilter::SecondOrder> outer_loop_D_filter_;
+
 
   // Create a pointer to the LogData instance
   std::shared_ptr<LogData_PID> log_data_;

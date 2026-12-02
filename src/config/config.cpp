@@ -84,8 +84,22 @@ ConfigurationParameters ConfigurationParameters::readConfigurationParametersFile
 
 // Constructor
 GlobalParameters::GlobalParameters(MultiThreadedNode& node) :
-  ARM_START_TIME_SECONDS(5.0),
-  TAKEOFF_START_TIME_SECONDS(10.0),
+  // SIL modifications: in SIL mode the sim clock starts at 0, so the controller
+  // gates must also start at 0. In hardware mode we keep the original delays.
+  ARM_START_TIME_SECONDS(
+#ifdef SIL_MODE
+    0.01
+#else
+    5.0
+#endif
+  ),
+  TAKEOFF_START_TIME_SECONDS(
+#ifdef SIL_MODE
+    0.01
+#else
+    10.0
+#endif
+  ),
   LANDING_START_TIME_SECONDS(
     this->TAKEOFF_START_TIME_SECONDS + 
     node.getUserDefinedTrajectory()->getWaypointTimes().back() + 

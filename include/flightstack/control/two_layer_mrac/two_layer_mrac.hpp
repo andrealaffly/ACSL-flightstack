@@ -47,6 +47,7 @@
 #include "two_layer_mrac_gains.hpp"
 #include "continuous_lyapunov_equation.hpp"
 #include "projection_operator.hpp"
+#include "flightstack/utils/low_pass_filter.hpp"
 
 // Forward declaration of LogData_TwoLayerMRAC class
 class LogData_TwoLayerMRAC;
@@ -131,6 +132,7 @@ public:
     Eigen::Vector3d outer_loop_P; // Proportional part of the baseline control input of the outer loop
     Eigen::Vector3d outer_loop_I; // Integral part of the baseline control input of the outer loop
     Eigen::Vector3d outer_loop_D; // Derivative part of the baseline control input of the outer loop
+    Eigen::Vector3d outer_loop_D_filtered; // Derivative part of the baseline control input of the outer loop, filtered
     Eigen::Vector3d outer_loop_dynamic_inversion; // Dynamic inversion term of the baseline control input of the outer loop
 
     Eigen::Matrix3d jacobian_matrix;
@@ -173,6 +175,7 @@ public:
   static const std::string& getControllerName();
 
   void readJSONfile(const std::string& fileName);
+  void readFilterJSONfile(const std::string& fileName);
 
   void initializeControllerParameters(VehicleInfo& vehicle_info, GainsTwoLayerMRAC& gains_);
 
@@ -208,6 +211,9 @@ private:
   GainsTwoLayerMRAC gains_;
 
   ControllerSpecificInternalMembers csim_;
+
+  // LowPassFilter::FilterVector3d<LowPassFilter::FirstOrder> outer_loop_D_filter_;
+  LowPassFilter::FilterVector3d<LowPassFilter::SecondOrder> outer_loop_D_filter_;
 
   // Create a pointer to the LogData instance
   std::shared_ptr<LogData_TwoLayerMRAC> log_data_;

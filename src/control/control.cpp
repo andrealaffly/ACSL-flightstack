@@ -395,6 +395,8 @@ void Control::computeNormalizedThrust(ControlInternalMembers& cim, VehicleInfo& 
     the desired pitch angle PitchDes.
   U1 will be fed to mixer matrix, while RollDes and PitchDes will be fed to the inner loop.
 */
+
+
 void Control::compute_U1_RollDes_PitchDes(ControlInternalMembers& cim)
 {
   cim.U_control_inputs[0] = std::sqrt(
@@ -411,6 +413,41 @@ void Control::compute_U1_RollDes_PitchDes(ControlInternalMembers& cim)
 
   cim.pitch_desired = std::atan2(-cim.mu_translational[0], -cim.mu_translational[2]);
 }
+
+/* SIL Modifications */
+void Control::compute_U1_RollDes_PitchDes_SIL(ControlInternalMembers& cim, double yaw_user)
+{
+
+    cim.U_control_inputs[0] = std::sqrt(
+      std::pow(cim.mu_translational[0], 2)
+    + std::pow(cim.mu_translational[1], 2)
+    + std::pow(cim.mu_translational[2], 2)
+  );
+
+  double cy = std::cos(yaw_user), sy = std::sin(yaw_user);
+
+  // Step 1: Rotate \mu^N by desired yaw only --> Heading Frame
+  Eigen::Vector3d v1;
+  v1[0] = cy * cim.mu_translational_raw_global[0] + sy * cim.mu_translational_raw_global[1] ;
+  v1[1] = -sy * cim.mu_translational_raw_global[0] + cy * cim.mu_translational_raw_global[1] ;
+  v1[2] = cim.mu_translational_raw_global[2];
+
+
+  // Step 2: Pitch_ref from heading frame vector
+  cim.pitch_desired = std::atan2(-v1[0], -v1[2]);
+
+  // Step 3: Apply Pitch rotation, then extract roll_ref
+  double cp = std::cos(cim.pitch_desired), sp = std::sin(cim.pitch_desired);
+  Eigen::Vector3d v2;
+  v2[0] = cp * v1[0] - sp * v1[2];
+  v2[1] = v1[1];
+  v2[2] = sp * v1[0] + cp * v1[2];
+
+  cim.roll_desired = std::atan2(v2[1], -v2[2]);
+}
+/* SIL Modifications */
+
+
 
 /*
   Function that computes the translational position error

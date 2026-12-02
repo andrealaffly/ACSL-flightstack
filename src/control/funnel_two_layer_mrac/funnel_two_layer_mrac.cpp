@@ -561,8 +561,9 @@ void FunnelTwoLayerMRAC::computeOuterLoop(ControlInternalMembers& cim,
   csim_.outer_loop_P = - gains_.KP_translational * cim.translational_position_error;
   csim_.outer_loop_D = - gains_.KD_translational * (cr.velocity - state_.x_ref_translational.tail<3>());
   csim_.outer_loop_I = - gains_.KI_translational * state_.integral_translational_position_error;
+
   csim_.outer_loop_D_filtered = outer_loop_D_filter_.process(csim_.outer_loop_D);
-  // Baseline PID controller [actual - reference_model]
+  
   csim_.mu_PID_baseline_translational = csim_.outer_loop_dynamic_inversion + 
     vehicle_info.mass * (
       csim_.outer_loop_P
@@ -1020,7 +1021,8 @@ void FunnelTwoLayerMRAC::computeControlAlgorithm()
     the desired roll angle: cim.roll_desired,
     the desired pitch angle: cim.pitch_desired.
   */
-  this->compute_U1_RollDes_PitchDes(cim);
+  // this->compute_U1_RollDes_PitchDes(cim);
+  this->compute_U1_RollDes_PitchDes_SIL(cim, cr.user_defined_yaw);
 
   /*
     Compute the variables used for the differentiator of the desired roll and pitch angles.

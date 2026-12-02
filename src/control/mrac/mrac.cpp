@@ -45,6 +45,8 @@ MRAC::MRAC(MultiThreadedNode& node) :
 {
   // Initialize controller gains
   this->readJSONfile("gains_mrac.json");
+  this->readFilterJSONfile("low_pass_filter.json");
+
   this->initializeControllerParameters(this->vehicle_info, this->gains_);
 
   log_data_ = std::make_shared<LogData_MRAC>(node, *this);
@@ -224,6 +226,27 @@ void MRAC::readJSONfile(const std::string& fileName)
 
 }
 
+void MRAC::readFilterJSONfile(const std::string& fileName)
+{
+  const std::string path = "./src/flightstack/params/control/";
+  std::string jsonFile = path + fileName;
+
+  std::ifstream file(jsonFile);
+  if (!file.is_open()) {
+    throw std::runtime_error("Could not open filter file: " + jsonFile);
+  }
+
+  nlohmann::json j;
+  file >> j;
+
+  auto j_filter = j["LOW_PASS_FILTER"]["outer_loop_D"];
+
+  auto configs_outer_loop_D_filter =
+    LowPassFilterJSON::extractFilterConfigFromJSON<decltype(outer_loop_D_filter_)::filter_type>(j_filter);
+
+  outer_loop_D_filter_.configure(configs_outer_loop_D_filter);
+}
+
 /*
   Function that given the gains read from the JSON file, initializes the rest of the parameters accordingly
 */
@@ -390,11 +413,15 @@ void MRAC::computeOuterLoop(ControlInternalMembers& cim,
   csim_.outer_loop_P = - gains_.KP_translational * cim.translational_position_error;
   csim_.outer_loop_D = - gains_.KD_translational * (cr.velocity - state_.x_ref_translational.tail<3>());
   csim_.outer_loop_I = - gains_.KI_translational * state_.integral_translational_position_error;
+  
+  csim_.outer_loop_D_filtered = outer_loop_D_filter_.process(csim_.outer_loop_D);
+
+  
   // Baseline PID controller [actual - reference_model]
   csim_.mu_PID_baseline_translational = csim_.outer_loop_dynamic_inversion + 
     vehicle_info.mass * (
       csim_.outer_loop_P
-    + csim_.outer_loop_D
+    + csim_.outer_loop_D_filtered
     + csim_.outer_loop_I
     + csim_.x_ref_dot_translational.tail<3>()
   );
@@ -726,7 +753,9 @@ void MRAC::computeControlAlgorithm()
     the desired roll angle: cim.roll_desired,
     the desired pitch angle: cim.pitch_desired.
   */
-  this->compute_U1_RollDes_PitchDes(cim);
+  //this->compute_U1_RollDes_PitchDes(cim);
+  this->compute_U1_RollDes_PitchDes_SIL(cim, cr.user_defined_yaw);
+
 
   /*
     Compute the variables used for the differentiator of the desired roll and pitch angles.
