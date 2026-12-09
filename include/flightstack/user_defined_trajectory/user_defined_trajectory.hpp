@@ -37,6 +37,7 @@
 #ifndef USER_DEFINED_TRAJECTORY_HPP
 #define USER_DEFINED_TRAJECTORY_HPP
 
+#include <atomic>
 #include <cmath>
 
 #include <Eigen/Dense>

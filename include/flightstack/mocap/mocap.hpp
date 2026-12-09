@@ -58,6 +58,7 @@
 #ifndef MOCAP_HPP_
 #define MOCAP_HPP_
 
+#include <atomic>
 #include <chrono>
 #include <memory>
 #include <string>

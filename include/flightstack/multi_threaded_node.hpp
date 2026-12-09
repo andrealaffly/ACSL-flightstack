@@ -37,6 +37,7 @@
 #ifndef MULTI_THREADED_NODE_HPP
 #define MULTI_THREADED_NODE_HPP
 
+#include <atomic>
 #include <chrono>
 #include <functional>
 #include <memory>
