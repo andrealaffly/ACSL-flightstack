@@ -39,13 +39,60 @@ if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
 
+#SIL modifications -----------------------------------------------------------------------------
+# Declare SIL_MODE first so all subsequent if() checks see it
+option(SIL_MODE "Build for Software-In-The-Loop simulation" OFF)
+if(SIL_MODE)
+  message(STATUS "--- Building in SIL MODE (Using uav_interfaces) ---")
+else()
+  message(STATUS "--- Building in HARDWARE MODE (Using px4_msgs) ---")
+endif()
+# --------------------------------------------------------------------------------------------
+
+# Controller selection -----------------------------------------------------------------------
+# Override with -DSELECTED_CONTROLLER=<name> (docker-compose.yml passes this through via
+# flightstack.Dockerfile's CMD, using the CONTROLLER_TYPE env var). Falls back to PID.
+set(SELECTED_CONTROLLER "PID" CACHE STRING "Controller type: PID, MRAC, TwoLayerMRAC, FunnelTwoLayerMRAC, HybridTwoLayerMRAC")
+if(SELECTED_CONTROLLER STREQUAL "PID")
+  set(SELECTED_CONTROLLER_VALUE 1)
+elseif(SELECTED_CONTROLLER STREQUAL "MRAC")
+  set(SELECTED_CONTROLLER_VALUE 2)
+elseif(SELECTED_CONTROLLER STREQUAL "TwoLayerMRAC")
+  set(SELECTED_CONTROLLER_VALUE 3)
+elseif(SELECTED_CONTROLLER STREQUAL "FunnelTwoLayerMRAC")
+  set(SELECTED_CONTROLLER_VALUE 4)
+elseif(SELECTED_CONTROLLER STREQUAL "HybridTwoLayerMRAC")
+  set(SELECTED_CONTROLLER_VALUE 5)
+else()
+  message(FATAL_ERROR "Invalid SELECTED_CONTROLLER '${SELECTED_CONTROLLER}'. Valid options: PID, MRAC, TwoLayerMRAC, FunnelTwoLayerMRAC, HybridTwoLayerMRAC")
+endif()
+add_compile_definitions(SELECTED_CONTROLLER=${SELECTED_CONTROLLER_VALUE})
+message(STATUS "--- Controller: ${SELECTED_CONTROLLER} ---")
+# --------------------------------------------------------------------------------------------
+
+# SIL modifications -----------------------------------------------------------------------------
 # Set the path to the Boost root directory
-set(BOOST_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/include/boost")
+#set(BOOST_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/include/boost")
+# In hardware mode use the bundled Boost source tree
+# In SIL mode use system Boost installed via apt in Docker
+if(NOT SIL_MODE)
+  set(BOOST_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/include/boost")
+endif()
+# --------------------------------------------------------------------------------------------
 
 # find dependencies
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
-find_package(px4_msgs REQUIRED)
+
+# SIL modifications -----------------------------------------------------------------------------
+#find_package(px4_msgs REQUIRED)
+if(NOT SIL_MODE)
+  find_package(px4_msgs REQUIRED)
+else()
+  find_package(uav_interfaces REQUIRED)
+endif()
+# --------------------------------------------------------------------------------------------
+
 find_package(Boost REQUIRED COMPONENTS log log_setup)
 find_package(lifecycle_msgs REQUIRED)
 find_package(rclcpp_lifecycle REQUIRED)
@@ -68,6 +115,11 @@ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include/flightstack/user_defined
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include/flightstack/utils)
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include/json/include)
 
+# SIL modifications -----------------------------------------------------------------------------
+if(SIL_MODE)
+  include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include/flightstack/sil)
+endif()
+# --------------------------------------------------------------------------------------------
 
 set(SOURCES
   src/config/config.cpp
@@ -84,16 +136,39 @@ set(SOURCES
   src/control/pid/pid.cpp
   src/control/two_layer_mrac/two_layer_mrac.cpp
   src/control/two_layer_mrac/logging_two_layer_mrac.cpp
-  src/logging/logging_mocap.cpp
+  
+  # SIL modifications -----------------------------------------------------------------------------
+  #src/logging/logging_mocap.cpp
+  $<$<NOT:$<BOOL:${SIL_MODE}>>:src/logging/logging_mocap.cpp>
+  #---------------------------------------------------------------------------------------------
   src/main.cpp
-  src/mocap/io_context.cpp
-  src/mocap/mocap.cpp
-  src/mocap/udp_driver.cpp
-  src/mocap/udp_socket.cpp
+
+  # SIL modifications -----------------------------------------------------------------------------
+  #src/mocap/io_context.cpp
+  $<$<NOT:$<BOOL:${SIL_MODE}>>:src/mocap/io_context.cpp>
+  #src/mocap/mocap.cpp
+  $<$<NOT:$<BOOL:${SIL_MODE}>>:src/mocap/mocap.cpp>
+  #src/mocap/udp_driver.cpp
+  $<$<NOT:$<BOOL:${SIL_MODE}>>:src/mocap/udp_driver.cpp>
+  #src/mocap/udp_socket.cpp
+  $<$<NOT:$<BOOL:${SIL_MODE}>>:src/mocap/udp_socket.cpp>
+
+  # ADD sil:interface.cpp only if SIL_MODE is ON
+  $<$<BOOL:${SIL_MODE}>:src/sil/sil_interface.cpp>
+
+  #----------------------------------------------------------------------------------------------
+
   src/multi_threaded_node.cpp
-  src/pixhawk_interface/pixhawk_actuator_motors.cpp
-  src/pixhawk_interface/pixhawk_vehicle_odometry.cpp
+
+  # SIL modifications -----------------------------------------------------------------------------
+  #src/pixhawk_interface/pixhawk_actuator_motors.cpp
+  $<$<NOT:$<BOOL:${SIL_MODE}>>:src/pixhawk_interface/pixhawk_actuator_motors.cpp>
+  #src/pixhawk_interface/pixhawk_vehicle_odometry.cpp
+  $<$<NOT:$<BOOL:${SIL_MODE}>>:src/pixhawk_interface/pixhawk_vehicle_odometry.cpp>
   src/pixhawk_interface/vehicle_state.cpp
+  #$<$<NOT:$<BOOL:${SIL_MODE}>>:src/pixhawk_interface/vehicle_state.cpp> 
+  #----------------------------------------------------------------------------------------------
+
   src/user_defined_trajectory/piecewise_polynomial_trajectory.cpp
   src/user_defined_trajectory/user_defined_trajectory.cpp
   src/utils/continuous_lyapunov_equation.cpp
@@ -110,7 +185,15 @@ target_include_directories(flightstack PUBLIC)
 # Link against Boost libraries
 target_link_libraries(flightstack ${Boost_LIBRARIES})
 
-ament_target_dependencies(flightstack rclcpp px4_msgs lifecycle_msgs rclcpp_lifecycle)
+# SIL modifications -----------------------------------------------------------------------------
+#ament_target_dependencies(flightstack rclcpp px4_msgs lifecycle_msgs rclcpp_lifecycle)
+if(NOT SIL_MODE)
+  ament_target_dependencies(flightstack rclcpp px4_msgs lifecycle_msgs rclcpp_lifecycle)
+else()
+  ament_target_dependencies(flightstack rclcpp uav_interfaces lifecycle_msgs rclcpp_lifecycle)
+  target_compile_definitions(flightstack PRIVATE SIL_MODE)
+endif()
+# --------------------------------------------------------------------------------------------  
 
 install(TARGETS
   flightstack

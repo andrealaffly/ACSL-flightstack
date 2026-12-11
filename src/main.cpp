@@ -39,6 +39,22 @@
 int main(int argc, char * argv[])
 {
   rclcpp::init(argc, argv);
+
+  // SIL Modifciations ----------------------------------------------------
+  // Add SIL branch at the top
+  #ifdef SIL_MODE
+  {
+    rclcpp::executors::MultiThreadedExecutor executor;
+    rclcpp::NodeOptions options;
+    auto node = std::make_shared<MultiThreadedNode>(options);
+    executor.add_node(node);
+    RCLCPP_INFO(node->get_logger(), "SIL MODE - waiting for /sil/compute_control calls");
+    executor.spin();
+    rclcpp::shutdown();
+    return 0;
+  }
+  #else
+  // ----------------------------------------------------------------
   
   if constexpr (CURRENT_EKF2_FUSION_MODE == EKF2FusionMode::GPS)
   {
@@ -72,6 +88,8 @@ int main(int argc, char * argv[])
     executor.spin();
     rclcpp::shutdown();
   }
+
+  #endif
 
   return 0;
 }

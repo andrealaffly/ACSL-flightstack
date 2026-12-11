@@ -39,6 +39,7 @@
 #ifndef PIECEWISE_POLYNOMIAL_TRAJECTORY_HPP
 #define PIECEWISE_POLYNOMIAL_TRAJECTORY_HPP
 
+#include <atomic>
 #include <vector>
 #include <string>
 #include <fstream>

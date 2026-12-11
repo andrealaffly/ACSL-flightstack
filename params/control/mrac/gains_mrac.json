@@ -3,104 +3,104 @@
     "KP_refmod_translational": {
       "scaling_coef": 1.0,
       "matrix": [
-        [8.0, 0.0, 0.0],
-        [0.0, 9.0, 0.0],
-        [0.0, 0.0, 9.0]
+        [5.0, 0.0, 0.0],
+        [0.0, 5.0, 0.0],
+        [0.0, 0.0, 6.0]
       ]
     },
     "KD_refmod_translational": {
       "scaling_coef": 1.0,
       "matrix": [
-        [1.0, 0.0, 0.0],
-        [0.0, 2.0, 0.0],
-        [0.0, 0.0, 2.5]
+        [8.0, 0.0, 0.0],
+        [0.0, 8.0, 0.0],
+        [0.0, 0.0, 3.0]
       ]
     },
     "KI_refmod_translational": {
       "scaling_coef": 1.0,
       "matrix": [
-        [0.1, 0.0, 0.0],
-        [0.0, 0.1, 0.0],
-        [0.0, 0.0, 0.8]
+        [1.0, 0.0, 0.0],
+        [0.0, 1.0, 0.0],
+        [0.0, 0.0, 0.1]
       ]
     },
     "KP_translational": {
-      "scaling_coef": 1.0,
+      "scaling_coef": 0.75,
       "matrix": [
-        [14.0, 0.0, 0.0],
-        [0.0, 14.0, 0.0],
-        [0.0, 0.0, 25.0]
+        [5.0, 0.0, 0.0],
+        [0.0, 5.0, 0.0],
+        [0.0, 0.0, 6.0]
       ]
     },
     "KD_translational": {
-      "scaling_coef": 1.1,
+      "scaling_coef": 0.5,
       "matrix": [
-        [10.0, 0.0, 0.0],
-        [0.0, 10.0, 0.0],
-        [0.0, 0.0, 12.0]
+        [5.0, 0.0, 0.0],
+        [0.0, 5.0, 0.0],
+        [0.0, 0.0, 3.5]
       ]
     },
     "KI_translational": {
+      "scaling_coef": 0.5,
+      "matrix": [
+        [1.0, 0.0, 0.0],
+        [0.0, 1.0, 0.0],
+        [0.0, 0.0, 1.0]
+      ]
+    },
+    "KP_omega_cmd_rotational": {
+      "scaling_coef": 1.0,
+      "matrix": [
+        [30.0, 0.0, 0.0],
+        [0.0, 30.0, 0.0],
+        [0.0, 0.0, 15.0]
+      ]
+    },
+    "KI_omega_cmd_rotational": {
       "scaling_coef": 1.0,
       "matrix": [
         [2.0, 0.0, 0.0],
         [0.0, 2.0, 0.0],
-        [0.0, 0.0, 4.0]
-      ]
-    },
-    "KP_omega_cmd_rotational": {
-      "scaling_coef": 1.3,
-      "matrix": [
-        [0.13, 0.0, 0.0],
-        [0.0, 0.09, 0.0],
-        [0.0, 0.0, 0.02]
-      ]
-    },
-    "KI_omega_cmd_rotational": {
-      "scaling_coef": 1.3,
-      "matrix": [
-        [0.003, 0.0, 0.0],
-        [0.0, 0.0035, 0.0],
-        [0.0, 0.0, 0.008]
-      ]
-    },
-    "KP_omega_ref_rotational": {
-      "scaling_coef": 0.6,
-      "matrix": [
-        [14.0, 0.0, 0.0],
-        [0.0, 12.0, 0.0],
         [0.0, 0.0, 2.0]
       ]
     },
-    "KI_omega_ref_rotational": {
-      "scaling_coef": 0.6,
+    "KP_omega_ref_rotational": {
+      "scaling_coef": 38.0,
       "matrix": [
-        [0.1, 0.0, 0.0],
-        [0.0, 0.15, 0.0],
-        [0.0, 0.0, 0.4]
+        [0.8, 0.0, 0.0],
+        [0.0, 0.8, 0.0],
+        [0.0, 0.0, 0.8]
+      ]
+    },
+    "KI_omega_ref_rotational": {
+      "scaling_coef": 0.1,
+      "matrix": [
+        [5.0, 0.0, 0.0],
+        [0.0, 5.0, 0.0],
+        [0.0, 0.0, 1.0]
       ]
     },
     "KP_rotational": {
-      "scaling_coef": 1.0,
+      "scaling_coef": 45.0,
       "matrix": [
-        [18.0, 0.0, 0.0],
-        [0.0, 20.0, 0.0],
-        [0.0, 0.0, 10.0]
+        [1.0, 0.0, 0.0],
+        [0.0, 1.0, 0.0],
+        [0.0, 0.0, 0.5]
       ]
     },
     "KD_rotational": {
-      "scaling_coef": 1.0,
+      "scaling_coef": 1.45,
       "matrix": [
-        [7.5, 0.0, 0.0],
-        [0.0, 7.5, 0.0],
-        [0.0, 0.0, 1.5]
+        [6.0, 0.0, 0.0],
+        [0.0, 8.0, 0.0],
+        [0.0, 0.0, 6.0]
       ]
     },
     "KI_rotational": {
-      "scaling_coef": 1.0,
+      "scaling_coef": 8.0,
       "matrix": [
-        [0.2, 0.0, 0.0],
-        [0.0, 0.2, 0.0],
+        [1.0, 0.0, 0.0],
+        [0.0, 1.0, 0.0],
         [0.0, 0.0, 0.5]
       ]
     }
@@ -108,7 +108,7 @@
 
   "ADAPTIVE": {
     "Gamma_x_translational": {
-      "scaling_coef": 10.0,
+      "scaling_coef": 5.0,
       "matrix": [
         [0.05, 0.0,  0.0,  0.0,  0.0,  0.0],
         [0.0,  0.1,  0.0,  0.0,  0.0,  0.0],
@@ -119,7 +119,7 @@
       ]
     },
     "Gamma_r_translational": {
-      "scaling_coef": 0.01,
+      "scaling_coef": 0.015,
       "matrix": [
         [1.0, 0.0, 0.0],
         [0.0, 1.2, 0.0],
@@ -127,7 +127,7 @@
       ]
     },
     "Gamma_Theta_translational": {
-      "scaling_coef": 0.4,
+      "scaling_coef": 8.0,
       "matrix": [
         [0.1, 0.0, 0.0, 0.0, 0.0, 0.0],
         [0.0, 0.1, 0.0, 0.0, 0.0, 0.0],
@@ -138,7 +138,7 @@
       ]
     },
     "Q_translational": {
-      "scaling_coef": 0.5,
+      "scaling_coef": 0.05,
       "matrix": [
         [1.2, 0.0, 0.0, 0.0,    0.0,   0.0],
         [0.0, 1.2, 0.0, 0.0,    0.0,   0.0],
@@ -178,7 +178,7 @@
       ]
     },
     "S_diagonal_x_translational": {
-      "scaling_coef": 1.0,
+      "scaling_coef": 30.0,
       "matrix": [
         [1.0],
         [1.0],
@@ -200,7 +200,7 @@
         [1.0]
       ]
     },
-    "alpha_x_translational": 0.5,
+    "alpha_x_translational": 0.1,
 
     "x_e_r_translational": {
       "scaling_coef": 0.0,
@@ -217,7 +217,7 @@
       ]
     },
     "S_diagonal_r_translational": {
-      "scaling_coef": 0.3,
+      "scaling_coef": 2.5,
       "matrix": [
         [1.0],
         [1.0],
@@ -230,7 +230,7 @@
         [1.0]
       ]
     },
-    "alpha_r_translational": 0.5,
+    "alpha_r_translational": 0.1,
 
     "x_e_Theta_translational": {
       "scaling_coef": 0.0,
@@ -256,7 +256,7 @@
       ]
     },
     "S_diagonal_Theta_translational": {
-      "scaling_coef": 1.0,
+      "scaling_coef": 7.5,
       "matrix": [
         [1.0],
         [1.0],
@@ -278,10 +278,10 @@
         [1.0]
       ]
     },
-    "alpha_Theta_translational": 0.5,
+    "alpha_Theta_translational": 0.1,
 
     "Gamma_x_rotational": {
-      "scaling_coef": 0.1,
+      "scaling_coef": 150.0,
       "matrix": [
         [1.0, 0.0, 0.0],
         [0.0, 1.0, 0.0],
@@ -289,7 +289,7 @@
       ]
     },
     "Gamma_r_rotational": {
-      "scaling_coef": 0.001,
+      "scaling_coef": 0.5,
       "matrix": [
         [1.0, 0.0, 0.0],
         [0.0, 1.0, 0.0],
@@ -297,7 +297,7 @@
       ]
     },
     "Gamma_Theta_rotational": {
-      "scaling_coef": 1.5,
+      "scaling_coef": 150.0,
       "matrix": [
         [1.0, 0.0, 0.0, 0.0, 0.0, 0.0],
         [0.0, 1.0, 0.0, 0.0, 0.0, 0.0],
@@ -308,11 +308,11 @@
       ]
     },
     "Q_rotational": {
-      "scaling_coef": 1.0,
+      "scaling_coef": 0.0006,
       "matrix": [
         [1.0, 0.0, 0.0],
         [0.0, 1.0, 0.0],
-        [0.0, 0.0, 1.0]
+        [0.0, 0.0, 0.85]
       ]
     },
     "sigma_x_rotational": 0.5,
@@ -336,7 +336,7 @@
       ]
     },
     "S_diagonal_x_rotational": {
-      "scaling_coef": 0.1,
+      "scaling_coef": 5.0,
       "matrix": [
         [1.0],
         [1.0],
@@ -349,7 +349,7 @@
         [1.0]
       ]
     },
-    "alpha_x_rotational": 0.5,
+    "alpha_x_rotational": 0.1,
 
     "x_e_r_rotational": {
       "scaling_coef": 0.0,
@@ -366,7 +366,7 @@
       ]
     },
     "S_diagonal_r_rotational": {
-      "scaling_coef": 0.02,
+      "scaling_coef": 0.1,
       "matrix": [
         [1.0],
         [1.0],
@@ -379,7 +379,7 @@
         [1.0]
       ]
     },
-    "alpha_r_rotational": 0.5,
+    "alpha_r_rotational": 0.1,
 
     "x_e_Theta_rotational": {
       "scaling_coef": 0.0,
@@ -405,7 +405,7 @@
       ]
     },
     "S_diagonal_Theta_rotational": {
-      "scaling_coef": 0.8,
+      "scaling_coef": 10.0,
       "matrix": [
         [1.0],
         [1.0],
@@ -427,6 +427,6 @@
         [1.0]
       ]
     },
-    "alpha_Theta_rotational": 0.5
+    "alpha_Theta_rotational": 0.1
   }
 }
